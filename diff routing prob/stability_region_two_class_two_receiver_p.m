@@ -6,12 +6,12 @@ global deg_dist exc_deg_dist
 % num_of_class: decide the number of different class of traffic
 num_of_class = 2;
 num_of_receiver = 2;
-% number of iteration
-itetime=500; 
 % number of stages
 L=40;
 %smooth window size
 w=2;
+% number of iteration
+itetime=500; %L*50000
 
 %class 1 degree distribution x^5 
 %class 2 degree distribution 0.5102x^2+0.4898x^4 
@@ -26,7 +26,7 @@ mean_degree = sum(exc_deg_dist,2);
 exc_deg_dist = exc_deg_dist(:,2:end);
 exc_deg_dist = exc_deg_dist./sum(exc_deg_dist,2);
 
-delta = 0.1; % step size of G
+delta = 0.0001; % step size of G
 % the rangoe of G1 and G2
 %the array of normalized poisson offered load
 G_array = 0:delta:0.9;
@@ -51,7 +51,7 @@ p2(:,:,:,L-w+2:L)=0;
 % Iterations
 % carry out itetime number of iterations. Note that there are L stages here
 % The class, stages and G are all independent. Hence we only need one loop
-for i_7 = 1 : 2%itetime
+for i_7 = 1 : itetime
     %the reduced rho
     temprhomatrix1 = zeros(size(p1));
     temprhomatrix2 = zeros(size(p2));
@@ -168,13 +168,5 @@ function lam = lambda(x,class)
     for i = 1 : length(exc_deg_dist)
         % lambda(x) = exc_p_0*x^0+exc_p_1*x^1+......
         lam = lam + exc_deg_dist(class,i)*x.^(i-1);
-    end
-end
-
-function sub = sub(a,b,L) % subtraction module L
-    if a-b>0
-        sub = a-b;
-    else
-        sub = a+L-b;
     end
 end
