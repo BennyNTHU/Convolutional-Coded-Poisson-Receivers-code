@@ -26,7 +26,7 @@ mean_degree = sum(exc_deg_dist,2);
 exc_deg_dist = exc_deg_dist(:,2:end);
 exc_deg_dist = exc_deg_dist./sum(exc_deg_dist,2);
 
-delta = 0.001; % step size of G
+delta = 0.1; % step size of G
 % the rangoe of G1 and G2
 %the array of normalized poisson offered load
 G_array = 0:delta:1;
@@ -44,13 +44,13 @@ F1 = [0.5 0.5].'; % The dimension should be same as r11 and r21
 p1 = ones(length(G_array),length(G_array),length(r11),3);
 p2 = ones(length(G_array),length(G_array),length(r11),3);
 %the array of the combination of G1 and G2
-[G_1, G_2]=meshgrid(G_array,G_array);
+%[G_1, G_2]=meshgrid(G_array,G_array);
 
 % Iterations
 % carry out itetime number of iterations. Note that there are L stages here
 % The class, stages and G are all independent. However, due to memory
 % issue, we have to break one dimension into loops
-for G2 = 1:1/delta
+for G2 = 1:1+1/delta
     % For fixed G2, consider the value of q_k^i of each G1
     temp_p1 = ones(length(G_array),length(r11),L-w+1); % The last w-1 stages are punctured; no need to track.
     temp_p2 = ones(length(G_array),length(r11),L-w+1); % The last w-1 stages are punctured; no need to track.
@@ -61,12 +61,12 @@ for G2 = 1:1/delta
         for l=1:L-w+1
             for s=max(1,l-w+1):l % Luckily it's punctured! Otherwise how hard would it be...
                 %the reduced rho of receiver 1
-                rho_11_temp = ((r11./F1).*repmat(G_array,length(r11),1)).'.*lambda(temp_p1,1)*mean_degree(1);
-                rho_21_temp = ((r21./F1).*repmat(G2*delta, length(r11),length(G_array))).'.*lambda(temp_p2,2)*mean_degree(2);
+                rho_11_temp = ((r11./F1).*repmat(G_array,length(r11),1)).'.*lambda(temp_p1,1)*mean_degree(1)/w;
+                rho_21_temp = ((r21./F1).*repmat((G2-1)*delta, length(r11),length(G_array))).'.*lambda(temp_p2,2)*mean_degree(2)/w;
                 temprhomatrix1(:,:,l) = temprhomatrix1(:,:,l) + rho_11_temp(:,:,s) + rho_21_temp(:,:,s);
                 %the reduced rho of receiver 2
-                rho_12_temp = (((1-r11)./(1-F1)).*repmat(G_array,length(r11),1)).'.*lambda(temp_p1,1)*mean_degree(1);
-                rho_22_temp = (((1-r21)./(1-F1)).*repmat(G2*delta, length(r11),length(G_array))).'.*lambda(temp_p2,2)*mean_degree(2);
+                rho_12_temp = (((1-r11)./(1-F1)).*repmat(G_array,length(r11),1)).'.*lambda(temp_p1,1)*mean_degree(1)/w;
+                rho_22_temp = (((1-r21)./(1-F1)).*repmat((G2-1)*delta, length(r11),length(G_array))).'.*lambda(temp_p2,2)*mean_degree(2)/w;
                 temprhomatrix2(:,:,l) = temprhomatrix2(:,:,l) + rho_12_temp(:,:,s) + rho_22_temp(:,:,s);
             end
         end
@@ -89,8 +89,8 @@ for G2 = 1:1/delta
         P_suc2 = (1/w).*P_suc2;
 
         % judge for convergence
-        diff1 = abs((1-P_suc1)-temp_p1);
-        diff2 = abs((1-P_suc2)-temp_p2);
+        diff1 = abs(1-P_suc1-temp_p1);
+        diff2 = abs(1-P_suc2-temp_p2);
         if (all(diff1(:)<10^-8) && all(diff2(:)<10^-8))
             break
         end
@@ -99,8 +99,8 @@ for G2 = 1:1/delta
         temp_p1 =  1-P_suc1;   
         temp_p2 =  1-P_suc2;
     end
-    p1(:,G2,:,:) = temp_p1(:,:,[1,L/4,L/2]);
-    p2(:,G2,:,:) = temp_p2(:,:,[1,L/4,L/2]);
+    p1(G2,:,:,:) = temp_p1(:,:,[1,L/4,L/2]);
+    p2(G2,:,:,:) = temp_p2(:,:,[1,L/4,L/2]);
 end
 
 %save data
@@ -116,38 +116,38 @@ hold on
 % If converges finely, all the copies should have same percolation
 % boundary. Hence we may just see the middle. Don't be frightened by the
 % numbers, they're just color codes
-contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color',[0.9290, 0.6940, 0.1250],'linestyle',':','LineWidth',2)
-h1 = plot(NaN, ':','Color',[0.9290, 0.6940, 0.1250],'LineWidth',2);
-contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color',[0, 0.4470, 0.7410],'linestyle','--','LineWidth',2)
-h2 = plot(NaN, '--','Color',[0, 0.4470, 0.7410],'LineWidth',2);
-%contour(G_array,G_array,p1(:,:,3,3),[0 threshold],'Color',[0.6350 0.0780 0.1840],'linestyle','-','LineWidth',2)
-%h3 = plot(NaN, '-','Color',[0.6350 0.0780 0.1840],'LineWidth',2);
+contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color',[0, 0.4470, 0.7410],'linestyle','--','LineWidth',2)
+h1 = plot(NaN, ':','Color',[0, 0.4470, 0.7410],'LineWidth',2);
+contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color',[0.6350 0.0780 0.1840],'linestyle','-','LineWidth',2)
+h2 = plot(NaN, '--','Color',[0.6350 0.0780 0.1840],'LineWidth',2);
+%contour(G_array,G_array,p1(:,:,3,3),[0 threshold],'Color',[0.9290, 0.6940, 0.1250],'linestyle',':','LineWidth',2)
+%h3 = plot(NaN, '-','Color',[0.9290, 0.6940, 0.1250],'LineWidth',2);
 %contour(G_array,G_array,p1(:,:,4,3),[0 threshold],'Color',[0.4660, 0.6740, 0.1880],'linestyle','-.','LineWidth',2)
 %h4 = plot(NaN, '-.','Color',[0.4660, 0.6740, 0.1880],'LineWidth',2);
 legend([h1 h2],'r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0.5, r_{22} = 0.5','r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0, r_{22} = 1')
 %legend([h1 h2 h3 h4],'r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0.5, r_{22} = 0.5','r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0, r_{22} = 1','r_{11} = 0.9, r_{12} = 0.1, r_{21} = 0, r_{22} = 1','r_{11} = 0.3, r_{12} = 0.7, r_{21} = 0.7, r_{22} = 0.3')
 xlabel('G_1')
 ylabel('G_2')
-axis([0 0.75 0 0.9])
+axis([0 1 0 1])
 grid on
 
 %plot the stability regions of class 2 users if p is 0 then the G=(G1,G2)
 %is stable
 figure(2)
 hold on
-contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color',[0.9290, 0.6940, 0.1250],'linestyle',':','LineWidth',2)
-h1 = plot(NaN, ':','Color',[0.9290, 0.6940, 0.1250],'LineWidth',2);
-contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color',[0, 0.4470, 0.7410],'linestyle','--','LineWidth',2)
-h2 = plot(NaN, '--','Color',[0, 0.4470, 0.7410],'LineWidth',2);
-%contour(G_array,G_array,p2(:,:,3,3),[0 threshold],'Color',[0.6350 0.0780 0.1840],'linestyle','-','LineWidth',2)
-%h3 = plot(NaN, '-','Color',[0.6350 0.0780 0.1840],'LineWidth',2);
+contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color',[0, 0.4470, 0.7410],'linestyle','--','LineWidth',2)
+h1 = plot(NaN, ':','Color',[0, 0.4470, 0.7410],'LineWidth',2);
+contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color',[0.6350 0.0780 0.1840],'linestyle','-','LineWidth',2)
+h2 = plot(NaN, '--','Color',[0.6350 0.0780 0.1840],'LineWidth',2);
+%contour(G_array,G_array,p2(:,:,3,3),[0 threshold],'Color',[0.9290, 0.6940, 0.1250],'linestyle',':','LineWidth',2)
+%h3 = plot(NaN, '-','Color',[0.9290, 0.6940, 0.1250],'LineWidth',2);
 %contour(G_array,G_array,p2(:,:,4,3),[0 threshold],'Color',[0.4660, 0.6740, 0.1880],'linestyle','-.','LineWidth',2)
 %h4 = plot(NaN, '-.','Color',[0.4660, 0.6740, 0.1880],'LineWidth',2);
 legend([h1 h2],['r_{11} = ' sprintf('%4.1f', r11(1))  ', r_{21} = ' sprintf('%4.1f', r21(1))],['r_{11} = ' sprintf('%4.1f', r11(2)) ', r_{21} = ' sprintf('%4.1f', r21(2))], 'AutoUpdate','off')
 %legend([h1 h2 h3 h4],['r_{11} = ' sprintf('%4.1f', r11(1))  ', r_{21} = ' sprintf('%4.1f', r21(1))],['r_{11} = ' sprintf('%4.1f', r11(2)) ', r_{21} = ' sprintf('%4.1f', r21(2))],['r_{11} = ' sprintf('%4.1f', r11(3))  ', r_{21} = ' sprintf('%4.1f', r21(3))],['r_{11} = ' sprintf('%4.1f', r11(4))  ', r_{21} = ' sprintf('%4.1f', r21(4))], 'AutoUpdate','off')
 xlabel('G_1')
 ylabel('G_2')
-axis([0 0.75 0 0.9])
+axis([0 1 0 1])
 grid on
 
 %plot 3D surface of p1 of policy 1
