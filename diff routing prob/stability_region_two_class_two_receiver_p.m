@@ -1,7 +1,6 @@
 clear all; close all;
 
 % Parameters setting
-global deg_dist exc_deg_dist
 
 % num_of_class: decide the number of different class of traffic
 num_of_class = 2;
@@ -11,15 +10,15 @@ L=40;
 %smooth window size
 w=2;
 % number of iteration
-itetime=L*50000;
+itetime=2500;
 
 %class 1 degree distribution x^5 
 %class 2 degree distribution 0.5102x^2+0.4898x^4 
-deg_dist = [0 0 0 0 0 1 0; 0 0 0.5102 0 0.4898 0 0];
+deg_dist = gpuArray([0 0 0 0 0 1 0; 0 0 0.5102 0 0.4898 0 0]);
 
 % Compute the excess degree distributions of these two classes
 % normalization to 1
-deg_dist = deg_dist./sum(deg_dist,2); 
+deg_dist = gpuArray(deg_dist./sum(deg_dist,2)); 
 % differentiation
 exc_deg_dist = ((0:length(deg_dist)-1).*deg_dist);
 mean_degree = sum(exc_deg_dist,2);
@@ -29,20 +28,20 @@ exc_deg_dist = exc_deg_dist./sum(exc_deg_dist,2);
 delta = 0.1; % step size of G
 % the rangoe of G1 and G2
 %the array of normalized poisson offered load
-G_array = 0:delta:1;
+G_array = gpuArray(0:delta:1);
 %the four routing policy: nonuniform sharing, complete sharing,
 %receiver reservation, and nearly complete partitioning. Note that
 %r11+r12=1 and r21+r22=1.
-r11 = [0.5 0.5].'; 
-r21 = [0.5 0].'; 
-F1 = [0.5 0.5].'; % The dimension should be same as r11 and r21
+r11 = gpuArray([0.5 0.5].'); 
+r21 = gpuArray([0.5 0].'); 
+F1 = gpuArray([0.5 0.5].'); % The dimension should be same as r11 and r21
 %p: the receiver end of a randomly selected edge has not been successfully received
 % p1^{(0)}=p2^{(0)}=1. The first two dimensions represents for (G1, G2),
 % the third dimension is 4 edge types. The fourth is the dimension for
 % stage. However, it is i,possible to store all the stage due to memory
 % issue. Hence I only store the stage 1, L/4, and L/2
-p1 = ones(length(G_array),length(G_array),length(r11),3);
-p2 = ones(length(G_array),length(G_array),length(r11),3);
+p1 = gpuArray(ones(length(G_array),length(G_array),length(r11),3));
+p2 = gpuArray(ones(length(G_array),length(G_array),length(r11),3));
 %the array of the combination of G1 and G2
 %[G_1, G_2]=meshgrid(G_array,G_array);
 
@@ -51,38 +50,38 @@ p2 = ones(length(G_array),length(G_array),length(r11),3);
 % The class, stages and G are all independent. However, due to memory
 % issue, we have to break one dimension into loops
 parfor G2 = 1:1+1/delta
-    g2 = (G2-1)*delta
+    g2 = (G2-1)*delta;
     % For fixed G2, consider the value of q_k^i of each G1
-    temp_p1 = ones(length(G_array),length(r11),L-w+1); % The last w-1 stages are punctured; no need to track.
-    temp_p2 = ones(length(G_array),length(r11),L-w+1); % The last w-1 stages are punctured; no need to track.
+    temp_p1 = gpuArray(ones(length(G_array),length(r11),L-w+1)); % The last w-1 stages are punctured; no need to track.
+    temp_p2 = gpuArray(ones(length(G_array),length(r11),L-w+1)); % The last w-1 stages are punctured; no need to track.
     for i_7 = 1 : itetime
         %the reduced rho
-        temprhomatrix1 = zeros(length(G_array),length(r11),L-w+1); % The last w-1 stages are punctured; no need to track. 
-        temprhomatrix2 = zeros(length(G_array),length(r11),L-w+1);
+        temprhomatrix1 = gpuArray(zeros(length(G_array),length(r11),L-w+1)); % The last w-1 stages are punctured; no need to track. 
+        temprhomatrix2 = gpuArray(zeros(length(G_array),length(r11),L-w+1));
         for l=1:L-w+1
             for s=max(1,l-w+1):l % Luckily it's punctured! Otherwise how hard would it be...
                 %the reduced rho of receiver 1
-                rho_11_temp = ((r11./F1).*repmat(G_array,length(r11),1)).'.*lambda(temp_p1,1)*mean_degree(1)/w;
-                rho_21_temp = ((r21./F1).*repmat(g2, length(r11),length(G_array))).'.*lambda(temp_p2,2)*mean_degree(2)/w;
+                rho_11_temp = gpuArray(((r11./F1).*repmat(G_array,length(r11),1)).'.*lambda(temp_p1,1,exc_deg_dist)*mean_degree(1)/w);
+                rho_21_temp = gpuArray(((r21./F1).*repmat(g2, length(r11),length(G_array))).'.*lambda(temp_p2,2,exc_deg_dist)*mean_degree(2)/w);
                 temprhomatrix1(:,:,l) = temprhomatrix1(:,:,l) + rho_11_temp(:,:,s) + rho_21_temp(:,:,s);
                 %the reduced rho of receiver 2
-                rho_12_temp = (((1-r11)./(1-F1)).*repmat(G_array,length(r11),1)).'.*lambda(temp_p1,1)*mean_degree(1)/w;
-                rho_22_temp = (((1-r21)./(1-F1)).*repmat(g2, length(r11),length(G_array))).'.*lambda(temp_p2,2)*mean_degree(2)/w;
+                rho_12_temp = gpuArray((((1-r11)./(1-F1)).*repmat(G_array,length(r11),1)).'.*lambda(temp_p1,1,exc_deg_dist)*mean_degree(1)/w);
+                rho_22_temp = gpuArray((((1-r21)./(1-F1)).*repmat(g2, length(r11),length(G_array))).'.*lambda(temp_p2,2,exc_deg_dist)*mean_degree(2)/w);
                 temprhomatrix2(:,:,l) = temprhomatrix2(:,:,l) + rho_12_temp(:,:,s) + rho_22_temp(:,:,s);
             end
         end
         
         %the success prob of receiver end of a randomly selected edge
-        P_suc1 = zeros(size(temp_p1));
-        P_suc2 = zeros(size(temp_p2));
+        P_suc1 = gpuArray(zeros(size(temp_p1)));
+        P_suc2 = gpuArray(zeros(size(temp_p2)));
         for l=1:L-w+1
             for s=l:min(l+w-1,L-w+1)
                 %the success prob of receiver end of a randomly selected class 1 edge can be successfully received
-                P_suc1_temp = r11.'.*exp(-temprhomatrix1)+(1-r11).'.*exp(-temprhomatrix2);
+                P_suc1_temp = gpuArray(r11.'.*exp(-temprhomatrix1)+(1-r11).'.*exp(-temprhomatrix2));
                 P_suc1(:,:,l) = P_suc1(:,:,l) + P_suc1_temp(:,:,s);
                 %the success prob of receiver end of a randomly selected class
                 %2 edge can be successfully received
-                P_suc2_temp = r21.'.*exp(-temprhomatrix1)+(1-r21).'.*exp(-temprhomatrix2);
+                P_suc2_temp = gpuArray(r21.'.*exp(-temprhomatrix1)+(1-r21).'.*exp(-temprhomatrix2));
                 P_suc2(:,:,l) = P_suc2(:,:,l) + P_suc2_temp(:,:,s);
             end
         end
@@ -90,8 +89,8 @@ parfor G2 = 1:1+1/delta
         P_suc2 = (1/w).*P_suc2;
 
         % judge for convergence
-        diff1 = abs(1-P_suc1-temp_p1);
-        diff2 = abs(1-P_suc2-temp_p2);
+        diff1 = gpuArray(abs(1-P_suc1-temp_p1));
+        diff2 = gpuArray(abs(1-P_suc2-temp_p2));
         if (all(diff1(:)<10^-8) && all(diff2(:)<10^-8))
             break
         end
@@ -170,8 +169,7 @@ ylabel('G_2')
 zlabel('q_2')
 grid on
 
-function Lam = Lambda(x,class)
-    global deg_dist
+function Lam = Lambda(x,class,deg_dist)
     Lam = 0;
     for i = 1 : length(deg_dist)
         % Lambda(x) = p_0*x^0+p_1*x^1+......
@@ -179,8 +177,7 @@ function Lam = Lambda(x,class)
     end
 end
 
-function lam = lambda(x,class)
-    global exc_deg_dist
+function lam = lambda(x,class,exc_deg_dist)
     lam = 0;
     for i = 1 : length(exc_deg_dist)
         % lambda(x) = exc_p_0*x^0+exc_p_1*x^1+......
