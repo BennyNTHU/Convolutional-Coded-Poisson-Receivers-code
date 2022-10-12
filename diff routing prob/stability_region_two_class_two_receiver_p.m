@@ -50,7 +50,8 @@ p2 = ones(length(G_array),length(G_array),length(r11),3);
 % carry out itetime number of iterations. Note that there are L stages here
 % The class, stages and G are all independent. However, due to memory
 % issue, we have to break one dimension into loops
-for G2 = 1:1+1/delta
+parfor G2 = 1:1+1/delta
+    g2 = (G2-1)*delta
     % For fixed G2, consider the value of q_k^i of each G1
     temp_p1 = ones(length(G_array),length(r11),L-w+1); % The last w-1 stages are punctured; no need to track.
     temp_p2 = ones(length(G_array),length(r11),L-w+1); % The last w-1 stages are punctured; no need to track.
@@ -62,11 +63,11 @@ for G2 = 1:1+1/delta
             for s=max(1,l-w+1):l % Luckily it's punctured! Otherwise how hard would it be...
                 %the reduced rho of receiver 1
                 rho_11_temp = ((r11./F1).*repmat(G_array,length(r11),1)).'.*lambda(temp_p1,1)*mean_degree(1)/w;
-                rho_21_temp = ((r21./F1).*repmat((G2-1)*delta, length(r11),length(G_array))).'.*lambda(temp_p2,2)*mean_degree(2)/w;
+                rho_21_temp = ((r21./F1).*repmat(g2, length(r11),length(G_array))).'.*lambda(temp_p2,2)*mean_degree(2)/w;
                 temprhomatrix1(:,:,l) = temprhomatrix1(:,:,l) + rho_11_temp(:,:,s) + rho_21_temp(:,:,s);
                 %the reduced rho of receiver 2
                 rho_12_temp = (((1-r11)./(1-F1)).*repmat(G_array,length(r11),1)).'.*lambda(temp_p1,1)*mean_degree(1)/w;
-                rho_22_temp = (((1-r21)./(1-F1)).*repmat((G2-1)*delta, length(r11),length(G_array))).'.*lambda(temp_p2,2)*mean_degree(2)/w;
+                rho_22_temp = (((1-r21)./(1-F1)).*repmat(g2, length(r11),length(G_array))).'.*lambda(temp_p2,2)*mean_degree(2)/w;
                 temprhomatrix2(:,:,l) = temprhomatrix2(:,:,l) + rho_12_temp(:,:,s) + rho_22_temp(:,:,s);
             end
         end
@@ -118,8 +119,8 @@ hold on
 % numbers, they're just color codes
 contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color',[0, 0.4470, 0.7410],'linestyle','--','LineWidth',2)
 h1 = plot(NaN, ':','Color',[0, 0.4470, 0.7410],'LineWidth',2);
-contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color',[0.6350 0.0780 0.1840],'linestyle','-','LineWidth',2)
-h2 = plot(NaN, '--','Color',[0.6350 0.0780 0.1840],'LineWidth',2);
+contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color',[0.6350, 0.0780, 0.1840],'linestyle','-','LineWidth',2)
+h2 = plot(NaN, '--','Color',[0.6350, 0.0780, 0.1840],'LineWidth',2);
 %contour(G_array,G_array,p1(:,:,3,3),[0 threshold],'Color',[0.9290, 0.6940, 0.1250],'linestyle',':','LineWidth',2)
 %h3 = plot(NaN, '-','Color',[0.9290, 0.6940, 0.1250],'LineWidth',2);
 %contour(G_array,G_array,p1(:,:,4,3),[0 threshold],'Color',[0.4660, 0.6740, 0.1880],'linestyle','-.','LineWidth',2)
@@ -137,8 +138,8 @@ figure(2)
 hold on
 contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color',[0, 0.4470, 0.7410],'linestyle','--','LineWidth',2)
 h1 = plot(NaN, ':','Color',[0, 0.4470, 0.7410],'LineWidth',2);
-contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color',[0.6350 0.0780 0.1840],'linestyle','-','LineWidth',2)
-h2 = plot(NaN, '--','Color',[0.6350 0.0780 0.1840],'LineWidth',2);
+contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color',[0.6350, 0.0780, 0.1840],'linestyle','-','LineWidth',2)
+h2 = plot(NaN, '--','Color',[0.6350, 0.0780, 0.1840],'LineWidth',2);
 %contour(G_array,G_array,p2(:,:,3,3),[0 threshold],'Color',[0.9290, 0.6940, 0.1250],'linestyle',':','LineWidth',2)
 %h3 = plot(NaN, '-','Color',[0.9290, 0.6940, 0.1250],'LineWidth',2);
 %contour(G_array,G_array,p2(:,:,4,3),[0 threshold],'Color',[0.4660, 0.6740, 0.1880],'linestyle','-.','LineWidth',2)
