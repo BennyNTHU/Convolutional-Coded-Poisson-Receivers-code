@@ -27,7 +27,7 @@ exc_deg_dist = exc_deg_dist./sum(exc_deg_dist,2);
 md1 = mean_degree(1);
 md2 = mean_degree(2);
 
-delta = 0.1; % step size of G
+delta = 0.001; % step size of G
 % the rangoe of G1 and G2
 %the array of normalized poisson offered load
 G_array = gpuArray(0:delta:1);
@@ -138,6 +138,7 @@ xlabel('G_1')
 ylabel('G_2')
 axis([0 1 0 1])
 grid on
+savefig('class1_w=2_L=40.fig')
 
 %plot the stability regions of class 2 users if p is 0 then the G=(G1,G2)
 %is stable
@@ -157,6 +158,7 @@ xlabel('G_1')
 ylabel('G_2')
 axis([0 1 0 1])
 grid on
+savefig('class2_w=2_L=40.fig')
 
 %plot 3D surface of p1 of policy 1
 figure(3)
@@ -167,6 +169,8 @@ xlabel('G_1')
 ylabel('G_2')
 zlabel('q_1')
 grid on
+savefig('policy1_class1_w=2_L=40_3D.fig')
+
 %plot 3D surface of p2 of policy 1
 figure(4)
 h = surf(G_array,G_array,p2(:,:,1,3));
@@ -176,6 +180,7 @@ xlabel('G_1')
 ylabel('G_2')
 zlabel('q_2')
 grid on
+savefig('policy1_class2_w=2_L=40_3D.fig')
 
 % function Lam = Lambda(x,class,deg_dist)
 %     Lam = 0;
