@@ -112,9 +112,9 @@ end
 toc
 
 %save data
-save('stability_multi_receiver_delta3_i500_p.mat')
+save('stability_multi_receiver_w=2_L=40.mat')
 %load data
-load('stability_multi_receiver_delta3_i500_p.mat')
+load('stability_multi_receiver_w=2_L=40.mat')
 threshold = 10^-5; % if p<=threshold then we consider p=0
 
 %plot the stability regions of class 1 users if p is 0 then the G=(G1,G2)
