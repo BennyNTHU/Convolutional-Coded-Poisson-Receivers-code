@@ -1,5 +1,12 @@
-close all;
+clear; close all; clc;
 
+% Filename
+w1_filename = './conventional/stability_multi_receiver_delta3_i500_p.mat';
+w2_filename = './2_diff_dist_data/stability_multi_receiver_w=2_L=40.mat';
+w3_filename = './2_diff_dist_data/stability_multi_receiver_w=3_L=40.mat';
+w4_filename = './2_diff_dist_data/stability_multi_receiver_w=4_L=40.mat';
+class1_save_filename = 'class1_2diff.fig';
+class2_save_filename = 'class2_2diff.fig';
 
 % num_of_class: decide the number of different class of traffic
 num_of_class = 2;
@@ -20,49 +27,77 @@ r21 = gpuArray([0.5 0].');
 %plot the stability regions of class 1 users if p is 0 then the G=(G1,G2)
 %is stable
 figure(1)
+% The boundary of stability region
 hold on
-%load data
-load('./regular_data/regular_w=2_L=40.mat');
-% If converges finely, all the copies should have same percolation
-% boundary. Hence we may just see the middle. Don't be frightened by the
-% numbers, they're just color codes
-contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color',[0, 0.4470, 0.7410],'linestyle','--','LineWidth',2)
-h1 = plot(NaN, ':','Color',[0, 0.4470, 0.7410],'LineWidth',2);
-contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color',[0.6350, 0.0780, 0.1840],'linestyle','-','LineWidth',2)
-h2 = plot(NaN, ':','Color',[0.6350, 0.0780, 0.1840],'LineWidth',2);
-legend([h1 h2],'r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0.5, r_{22} = 0.5','r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0, r_{22} = 1')
+load(w2_filename);
+contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color','blue','linestyle','--','LineWidth',2)
+contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color','blue','linestyle',':','LineWidth',2)
 
-hold on
-load('./regular_data/regular_w=3_L=40.mat');
-h3 = plot(NaN, '--','Color',[0, 0.4470, 0.7410],'LineWidth',2);
-contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color',[0.6350, 0.0780, 0.1840],'linestyle','-','LineWidth',2)
-h4 = plot(NaN, '--','Color',[0.6350, 0.0780, 0.1840],'LineWidth',2);
-legend([h3 h4],'r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0.5, r_{22} = 0.5','r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0, r_{22} = 1')
+load(w3_filename);
+contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color','red','linestyle','--','LineWidth',2)
+contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color','red','linestyle',':','LineWidth',2)
 
-hold on
-load('./regular_data/regular_w=4_L=40.mat');
-h5 = plot(NaN, '-','Color',[0, 0.4470, 0.7410],'LineWidth',2);
-contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color',[0.6350, 0.0780, 0.1840],'linestyle','-','LineWidth',2)
-h6 = plot(NaN, '-','Color',[0.6350, 0.0780, 0.1840],'LineWidth',2);
-legend([h5 h6],'r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0.5, r_{22} = 0.5','r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0, r_{22} = 1')
+load(w4_filename);
+contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color','green','linestyle','--','LineWidth',2)
+contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color','green','linestyle',':','LineWidth',2)
 
+load(w1_filename);
+contour(G_array,G_array,p1(:,:,3),[0 threshold],'Color','black','linestyle','--','LineWidth',2)
+contour(G_array,G_array,p1(:,:,2),[0 threshold],'Color','black','linestyle',':','LineWidth',2)
+
+% Legends
+h1 = plot(NaN, '--','Color','blue','LineWidth',2);
+h2 = plot(NaN, ':','Color','blue','LineWidth',2);
+h3 = plot(NaN, '--','Color','red','LineWidth',2);
+h4 = plot(NaN, ':','Color','red','LineWidth',2);
+h5 = plot(NaN, '--','Color','green','LineWidth',2);
+h6 = plot(NaN, ':','Color','green','LineWidth',2);
+h7 = plot(NaN, '--','Color','black','LineWidth',2);
+h8 = plot(NaN, ':','Color','black','LineWidth',2);
+legend([h1 h2 h3 h4 h5 h6 h7 h8], 'w=2, policy 1', 'w=2, policy 2', 'w=3, policy 1', 'w=3, policy 2', 'w=4, policy 1', 'w=4, policy 2', 'w=1, policy 2', 'w=1, policy 1');
+
+% Plot settings
 xlabel('G_1')
 ylabel('G_2')
 axis([0 1 0 1])
 grid on
-savefig('class1_regular.fig')
+savefig(class1_save_filename)
 
 %plot the stability regions of class 2 users if p is 0 then the G=(G1,G2)
 %is stable
 figure(2)
+% The boundary of stability region
 hold on
-contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color',[0, 0.4470, 0.7410],'linestyle','--','LineWidth',2)
-h1 = plot(NaN, ':','Color',[0, 0.4470, 0.7410],'LineWidth',2);
-contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color',[0.6350, 0.0780, 0.1840],'linestyle','-','LineWidth',2)
-h2 = plot(NaN, '--','Color',[0.6350, 0.0780, 0.1840],'LineWidth',2);
-legend([h1 h2],['r_{11} = ' sprintf('%4.1f', r11(1))  ', r_{21} = ' sprintf('%4.1f', r21(1))],['r_{11} = ' sprintf('%4.1f', r11(2)) ', r_{21} = ' sprintf('%4.1f', r21(2))], 'AutoUpdate','off')
+load(w2_filename);
+contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color','blue','linestyle','--','LineWidth',2)
+contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color','blue','linestyle',':','LineWidth',2)
+
+load(w3_filename);
+contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color','red','linestyle','--','LineWidth',2)
+contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color','red','linestyle',':','LineWidth',2)
+
+load(w4_filename);
+contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color','green','linestyle','--','LineWidth',2)
+contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color','green','linestyle',':','LineWidth',2)
+
+load(w1_filename);
+contour(G_array,G_array,p2(:,:,3),[0 threshold],'Color','black','linestyle','--','LineWidth',2)
+contour(G_array,G_array,p2(:,:,2),[0 threshold],'Color','black','linestyle',':','LineWidth',2)
+
+% Legends
+h1 = plot(NaN, '--','Color','blue','LineWidth',2);
+h2 = plot(NaN, ':','Color','blue','LineWidth',2);
+h3 = plot(NaN, '--','Color','red','LineWidth',2);
+h4 = plot(NaN, ':','Color','red','LineWidth',2);
+h5 = plot(NaN, '--','Color','green','LineWidth',2);
+h6 = plot(NaN, ':','Color','green','LineWidth',2);
+h7 = plot(NaN, '--','Color','black','LineWidth',2);
+h8 = plot(NaN, ':','Color','black','LineWidth',2);
+legend([h1 h2 h3 h4 h5 h6 h7 h8], 'w=2, policy 1', 'w=2, policy 2', 'w=3, policy 1', 'w=3, policy 2', 'w=4, policy 1', 'w=4, policy 2', 'w=1, policy 2', 'w=1, policy 1');
+
+% Plot settings
 xlabel('G_1')
 ylabel('G_2')
 axis([0 1 0 1])
 grid on
-savefig('class2_regular.fig')
+savefig(class2_save_filename)
