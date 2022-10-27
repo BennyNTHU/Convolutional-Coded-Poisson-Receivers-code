@@ -1,12 +1,12 @@
 clear; close all; clc;
 
 % Filename
-w1_filename = './conventional/stability_multi_receiver_delta3_i500_p.mat';
-w2_filename = './2_diff_dist_data/stability_multi_receiver_w=2_L=40.mat';
-w3_filename = './2_diff_dist_data/stability_multi_receiver_w=3_L=40.mat';
-w4_filename = './2_diff_dist_data/stability_multi_receiver_w=4_L=40.mat';
-class1_save_filename = 'class1_2diff.fig';
-class2_save_filename = 'class2_2diff.fig';
+w1_filename = './regular_data/regular_i500_p.mat';
+w2_filename = './regular_data/regular_w=2_L=40.mat';
+w3_filename = './regular_data/regular_w=3_L=40.mat';
+w4_filename = './regular_data/regular_w=4_L=40.mat';
+class1_save_filename = 'class1_regular.fig';
+class2_save_filename = 'class2_regular.fig';
 
 % num_of_class: decide the number of different class of traffic
 num_of_class = 2;

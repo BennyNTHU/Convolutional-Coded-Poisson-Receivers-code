@@ -10,7 +10,7 @@ itetime=500;
 
 %class 1 degree distribution x^5 
 %class 2 degree distribution 0.5102x^2+0.4898x^4 
-deg_dist = [0 0 0 0 0 1 0; 0 0 0.5 0 0 0.5 0];
+deg_dist = [0 0 0 0 0 1 0; 0 0 0 0 0 1 0];
 
 % Compute the excess degree distributions of these two classes
 % normalization to 1
@@ -53,9 +53,9 @@ for i_7 = 1 : itetime
     p2 =  1-P_suc2;   
 end
 %save data
-% save('stability_multi_receiver_delta3_i500_p.mat')
+save('regular_i500_p.mat')
 %load data
-load('irregular_i500_p.mat')
+load('regular_i500_p.mat')
 threshold = 10^-5; % if p<=threshold then we consider p=0 
 %plot the stability regions of class 1 users if p is 0 then the G=(G1,G2)
 %is stable
