@@ -10,7 +10,7 @@ L=40;
 %smooth window size
 w=8;
 % number of iteration
-itetime=2500;
+itetime=10000;
 
 %class 1 degree distribution x^5 
 %class 2 degree distribution 0.5102x^2+0.4898x^4 
@@ -29,7 +29,7 @@ md1 = mean_degree(1);
 md2 = mean_degree(2);
 
 delta = 0.001; % step size of G
-% the rangoe of G1 and G2
+% the range of G1 and G2
 %the array of normalized poisson offered load
 G_array = gpuArray(0:delta:1);
 %the four routing policy: nonuniform sharing, complete sharing,
@@ -116,7 +116,7 @@ toc
 save('irregular_w=8_L=40.mat')
 %load data
 load('irregular_w=8_L=40.mat')
-threshold = 10^-5; % if p<=threshold then we consider p=0
+threshold = 10^-3; % if p<=threshold then we consider p=0
 
 %plot the stability regions of class 1 users if p is 0 then the G=(G1,G2)
 %is stable
