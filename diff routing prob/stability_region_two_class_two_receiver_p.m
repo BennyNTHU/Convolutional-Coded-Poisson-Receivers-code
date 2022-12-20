@@ -10,7 +10,7 @@ L=40;
 %smooth window size
 w=8;
 % number of iteration
-itetime=10000;
+itetime=1000000;
 
 %class 1 degree distribution x^5 
 %class 2 degree distribution 0.5102x^2+0.4898x^4 
@@ -116,7 +116,7 @@ toc
 save('irregular_w=8_L=40.mat')
 %load data
 load('irregular_w=8_L=40.mat')
-threshold = 10^-3; % if p<=threshold then we consider p=0
+threshold = 10^-5; % if p<=threshold then we consider p=0
 
 %plot the stability regions of class 1 users if p is 0 then the G=(G1,G2)
 %is stable
