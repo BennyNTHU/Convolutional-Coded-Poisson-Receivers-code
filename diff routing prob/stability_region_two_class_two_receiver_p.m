@@ -10,7 +10,7 @@ L=40;
 %smooth window size
 w=4;
 % number of iteration
-itetime=1000000;
+itetime=10000;
 
 %class 1 degree distribution x^5 
 %class 2 degree distribution 0.5102x^2+0.4898x^4 
