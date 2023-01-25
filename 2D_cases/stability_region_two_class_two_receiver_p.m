@@ -8,14 +8,15 @@ num_of_receiver = 2;
 % number of stages
 L=40;
 %smooth window size
-w=4;
+w=5;
 % number of iteration
-itetime=10000;
+itetime=5000;
 
 %class 1 degree distribution x^5 
 %class 2 degree distribution 0.5102x^2+0.4898x^4 
 %deg_dist = gpuArray([0 0 0 0 0 1 0; 0 0 0.5102 0 0.4898 0 0]);
-deg_dist = gpuArray([0 0 0.1 0.781 0 0 0 0 0 0 0 0 0.119; 0 0 0.5 0.28 0 0 0 0 0.22 0 0 0 0]);
+%deg_dist = gpuArray([0 0 0.1 0.781 0 0 0 0 0 0 0 0 0.119; 0 0 0.5 0.28 0 0 0 0 0.22 0 0 0 0]);
+deg_dist = gpuArray([0 0 0 0 0 1 0; 0 0 0 0 0 1 0;]);
 
 % Compute the excess degree distributions of these two classes
 % normalization to 1
@@ -113,9 +114,9 @@ end
 toc
 
 %save data
-save('irregular_w=4_L=40.mat')
+save('regular_w=5_L=40.mat')
 %load data
-load('irregular_w=4_L=40.mat')
+load('regular_w=5_L=40.mat')
 threshold = 10^-5; % if p<=threshold then we consider p=0
 
 %plot the stability regions of class 1 users if p is 0 then the G=(G1,G2)
@@ -139,7 +140,7 @@ xlabel('G_1')
 ylabel('G_2')
 axis([0 1 0 1])
 grid on
-savefig('class1_irregular_w=4_L=40.fig')
+savefig('class1_regular_w=5_L=40.fig')
 
 %plot the stability regions of class 2 users if p is 0 then the G=(G1,G2)
 %is stable
@@ -159,7 +160,7 @@ xlabel('G_1')
 ylabel('G_2')
 axis([0 1 0 1])
 grid on
-savefig('class2_irregular_w=4_L=40.fig')
+savefig('class2_regular_w=5_L=40.fig')
 
 %plot 3D surface of p1 of policy 1
 figure(3)
@@ -170,7 +171,7 @@ xlabel('G_1')
 ylabel('G_2')
 zlabel('q_1')
 grid on
-savefig('policy1_class1_irregular_w=4_L=40_3D.fig')
+savefig('policy1_class1_regular_w=5_L=40_3D.fig')
 
 %plot 3D surface of p2 of policy 1
 figure(4)
@@ -181,7 +182,7 @@ xlabel('G_1')
 ylabel('G_2')
 zlabel('q_2')
 grid on
-savefig('policy1_class2_irregular_w=4_L=40_3D.fig')
+savefig('policy1_class2_regular_w=5_L=40_3D.fig')
 
 % function Lam = Lambda(x,class,deg_dist)
 %     Lam = 0;
