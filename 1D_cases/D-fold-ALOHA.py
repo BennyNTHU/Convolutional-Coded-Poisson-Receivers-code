@@ -37,7 +37,7 @@ G_tick3 = np.arange(0.5,3.1,0.5)
 
 d = int(sys.argv[1])
 K = int(sys.argv[2])
-ITER_TIMES = 1000000*K
+ITER_TIMES = 10000000*K
 
 
 # In[4]:
