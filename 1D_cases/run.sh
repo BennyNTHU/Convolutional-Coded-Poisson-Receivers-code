@@ -6,6 +6,7 @@ do
     python IRSA.py $d 40
     python D-fold-ALOHA.py $d 40
 done
+python IRSA_Liva.py 40
 
 
 now=$(date "+%s")
