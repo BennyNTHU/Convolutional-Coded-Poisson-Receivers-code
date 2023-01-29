@@ -30,7 +30,7 @@ G_range2 = np.arange(0.5,2.0001,0.0001)  # 此處的G相當於LDPC中delta的地
 G_tick2 = np.arange(0.5,2.1,0.1)
 G_range3 = np.arange(0.5,3.0001,0.0001)  # 此處的G相當於LDPC中delta的地位, 3-fold ALOHA
 G_tick3 = np.arange(0.5,3.1,0.5)
-
+eps = 1e-10
 
 # In[3]:
 
@@ -122,7 +122,7 @@ for G in tqdm(G_range2): # G取值範圍
         diff_q = []
         for x,y in zip(q_G_i[-1], q_G_i_k):
             diff_q.append(abs(x-y))
-        if (all(d <= 1e-8 for d in diff_q)):
+        if (all(d <= eps for d in diff_q)):
             break
             
         q_G_i.append(q_G_i_k)
@@ -155,7 +155,7 @@ for G in tqdm(G_range3): # G取值範圍
         diff_q = []
         for x,y in zip(q_G_i[-1], q_G_i_k):
             diff_q.append(abs(x-y))
-        if (all(d <= 1e-8 for d in diff_q)):
+        if (all(d <= eps for d in diff_q)):
             break
             
         q_G_i.append(q_G_i_k)
@@ -249,7 +249,7 @@ for G in tqdm(G_range2): # G取值範圍
         diff_q = []
         for x,y in zip(q_G_i[-1], q_G_i_k):
             diff_q.append(abs(x-y))
-        if (all(d <= 1e-8 for d in diff_q)):
+        if (all(d <= eps for d in diff_q)):
             break
             
         q_G_i.append(q_G_i_k)
@@ -285,7 +285,7 @@ for G in tqdm(G_range3): # G取值範圍
         diff_q = []
         for x,y in zip(q_G_i[-1], q_G_i_k):
             diff_q.append(abs(x-y))
-        if (all(d <= 1e-8 for d in diff_q)):
+        if (all(d <= eps for d in diff_q)):
             break
             
         q_G_i.append(q_G_i_k)
@@ -379,7 +379,7 @@ for G in tqdm(G_range2): # G取值範圍
         diff_q = []
         for x,y in zip(q_G_i[-1], q_G_i_k):
             diff_q.append(abs(x-y))
-        if (all(d <= 1e-8 for d in diff_q)):
+        if (all(d <= eps for d in diff_q)):
             break
             
         q_G_i.append(q_G_i_k)
@@ -419,7 +419,7 @@ for G in tqdm(G_range3): # G取值範圍
         diff_q = []
         for x,y in zip(q_G_i[-1], q_G_i_k):
             diff_q.append(abs(x-y))
-        if (all(d <= 1e-8 for d in diff_q)):
+        if (all(d <= eps for d in diff_q)):
             break
             
         q_G_i.append(q_G_i_k)
@@ -498,7 +498,7 @@ if (K==40):
         q_G_con = [1] # initial condition
         for i in range(1,ITER_TIMES): # 每一點迭代1000次     
             new_q = lambda_((1 - P_suc_DA2(q_G_con[i-1]*G*d)))
-            if (abs(q_G_con[-1] - new_q) <= 1e-8):
+            if (abs(q_G_con[-1] - new_q) <= eps):
                 break
             q_G_con.append(new_q)
             
@@ -534,7 +534,7 @@ if (K==40):
         q_G_con = [1] # initial condition
         for i in range(1,ITER_TIMES): # 每一點迭代1000次     
             new_q = lambda_((1 - P_suc_DA3(q_G_con[i-1]*G*d)))
-            if (abs(q_G_con[-1] - new_q) <= 1e-8):
+            if (abs(q_G_con[-1] - new_q) <= eps):
                 break
             q_G_con.append(new_q)
             
