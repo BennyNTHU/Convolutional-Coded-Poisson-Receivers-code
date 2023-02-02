@@ -71,7 +71,7 @@ def P_suc(rho):
     return np.exp(-rho)
     
 def lambda_(z):
-    return (1.0204*z+1.9592*np.power(z,3))/2.9796
+    return (2*0.5102*np.power(z,1)+4*0.4898*np.power(z,3)) / 2.9796
     #return np.power(z,d-1)
 
 
@@ -99,14 +99,11 @@ for G in tqdm(G_range): # G取值範圍
         q_G_i_k = [] # 逐個class討論
         for k in range(0, K-1): # q共K條線, paper上的下標1代表此處的index k=0
             if (k==0): # 第一個class
-                new_q = np.power(1-0.5*np.exp(-0.5*G*d*q_G_i[i][0])-0.5*np.exp(-0.5*G*d*(q_G_i[i][0]+q_G_i[i][1])), 
-                                 d-1)
+                new_q = lambda_(1-0.5*np.exp(-0.5*G*d*q_G_i[i][0])-0.5*np.exp(-0.5*G*d*(q_G_i[i][0]+q_G_i[i][1])))
             elif (k==K-2): # 第K-1個class
-                new_q = np.power(1 - 0.5*np.exp(-0.5*G*d*(q_G_i[i][K-3]+q_G_i[i][K-2])) -                                  0.5*np.exp(-0.5*G*d*q_G_i[i][K-2]), 
-                                 d-1)
+                new_q = lambda_(1 - 0.5*np.exp(-0.5*G*d*(q_G_i[i][K-3]+q_G_i[i][K-2])) - 0.5*np.exp(-0.5*G*d*q_G_i[i][K-2]))
             else: # 其他的class
-                new_q = np.power(1 - 0.5*np.exp(-0.5*G*d*(q_G_i[i][k-1]+q_G_i[i][k])) -                                  0.5*np.exp(-0.5*G*d*(q_G_i[i][k]+q_G_i[i][k+1])), 
-                                 d-1)
+                new_q = lambda_(1 - 0.5*np.exp(-0.5*G*d*(q_G_i[i][k-1]+q_G_i[i][k])) - 0.5*np.exp(-0.5*G*d*(q_G_i[i][k]+q_G_i[i][k+1])))
             q_G_i_k.append(new_q) # 將所有class加到當前G值迭代的向量裡面     
         
         diff_q = []
@@ -176,20 +173,15 @@ for G in tqdm(G_range): # G取值範圍
         q_G_i_k = [] # 逐個class討論
         for k in range(0, K-2): # q共K條線, paper上的下標1代表此處的index k=0
             if (k==0): # 第一個class
-                new_q = np.power(1-(1/3)*np.exp(-(1/3)*G*d*q_G_i[i][0])                                 -(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][0]+q_G_i[i][1]))                                 -(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2])), 
-                                 d-1)
+                new_q = lambda_(1-(1/3)*np.exp(-(1/3)*G*d*q_G_i[i][0])-(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][0]+q_G_i[i][1]))-(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2])))
             elif (k==1):
-                new_q = np.power(1- (1/3)*np.exp(-(1/3)*(G*d*q_G_i[i][0]+q_G_i[i][1]))                                 -(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]))                                 -(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][1]+q_G_i[i][2]+q_G_i[i][3])),
-                                 d-1)
+                new_q = lambda_(1-(1/3)*np.exp(-(1/3)*(G*d*q_G_i[i][0]+q_G_i[i][1]))-(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]))-(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][1]+q_G_i[i][2]+q_G_i[i][3])))
             elif (k==K-4):
-                new_q = np.power(1 - (1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][K-5]+q_G_i[i][K-4]+q_G_i[i][K-3]))                                 -(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][K-4]+q_G_i[i][K-3])), 
-                                 d-1)
+                new_q = lambda_(1 - (1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4]))-(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][K-5]+q_G_i[i][K-4]+q_G_i[i][K-3]))-(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][K-4]+q_G_i[i][K-3])))
             elif (k==K-3): # 第K-1個class
-                new_q = np.power(1 - (1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][K-5]+q_G_i[i][K-4]+q_G_i[i][K-3]))                                 -(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][K-4]+q_G_i[i][K-3]))                                 -(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][K-3])), 
-                                 d-1)
+                new_q = lambda_(1 - (1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][K-5]+q_G_i[i][K-4]+q_G_i[i][K-3]))-(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][K-4]+q_G_i[i][K-3]))-(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][K-3])))
             else: # 其他的class
-                new_q = np.power(1 - (1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][k-2]+q_G_i[i][k-1]+q_G_i[i][k]))                                 -(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][k-1]+q_G_i[i][k]+q_G_i[i][k+1]))                                 -(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][k]+q_G_i[i][k+1]+q_G_i[i][k+2])), 
-                                 d-1)
+                new_q = lambda_(1 - (1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][k-2]+q_G_i[i][k-1]+q_G_i[i][k]))-(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][k-1]+q_G_i[i][k]+q_G_i[i][k+1]))-(1/3)*np.exp(-(1/3)*G*d*(q_G_i[i][k]+q_G_i[i][k+1]+q_G_i[i][k+2])))
             q_G_i_k.append(new_q) # 將所有class加到當前G值迭代的向量裡面     
         
         diff_q = []
@@ -247,26 +239,19 @@ for G in tqdm(G_range): # G取值範圍
         q_G_i_k = [] # 逐個class討論
         for k in range(0, K-3): # q共K條線, paper上的下標1代表此處的index k=0
             if (k==0): # 第一個class
-                new_q = np.power(1-(1/4)*np.exp(-(1/4)*G*d*q_G_i[i][0])                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]+q_G_i[i][3])), 
-                                 d-1)
+                new_q = lambda_(1-(1/4)*np.exp(-(1/4)*G*d*q_G_i[i][0])                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]+q_G_i[i][3])))
             elif (k==1):
-                new_q = np.power(1- (1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]+q_G_i[i][3]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][1]+q_G_i[i][2]+q_G_i[i][3]+q_G_i[i][4])),
-                                 d-1)
+                new_q = lambda_(1- (1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]+q_G_i[i][3]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][1]+q_G_i[i][2]+q_G_i[i][3]+q_G_i[i][4])))
             elif (k==2):
-                new_q = np.power(1- (1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]+q_G_i[i][3]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][1]+q_G_i[i][2]+q_G_i[i][3]+q_G_i[i][4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][2]+q_G_i[i][3]+q_G_i[i][4]+q_G_i[i][5])),
-                                 d-1)
+                new_q = lambda_(1- (1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][0]+q_G_i[i][1]+q_G_i[i][2]+q_G_i[i][3]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][1]+q_G_i[i][2]+q_G_i[i][3]+q_G_i[i][4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][2]+q_G_i[i][3]+q_G_i[i][4]+q_G_i[i][5])))
             elif (k==K-6):
-                new_q = np.power(1- (1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-9]+q_G_i[i][K-8]+q_G_i[i][K-7]+q_G_i[i][K-6]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-8]+q_G_i[i][K-7]+q_G_i[i][K-6]+q_G_i[i][K-5]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-7]+q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4])),
-                                 d-1)
+                new_q = lambda_(1- (1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-9]+q_G_i[i][K-8]+q_G_i[i][K-7]+q_G_i[i][K-6]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-8]+q_G_i[i][K-7]+q_G_i[i][K-6]+q_G_i[i][K-5]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-7]+q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4])))
             elif (k==K-5):
-                new_q = np.power(1- (1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-8]+q_G_i[i][K-7]+q_G_i[i][K-6]+q_G_i[i][K-5]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-7]+q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-5]+q_G_i[i][K-4])),
-                                 d-1)
+                new_q = lambda_(1- (1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-8]+q_G_i[i][K-7]+q_G_i[i][K-6]+q_G_i[i][K-5]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-7]+q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-5]+q_G_i[i][K-4])))
             elif (k==K-4): # 第K-1個class
-                new_q = np.power(1- (1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-7]+q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-4])),
-                                 d-1)
+                new_q = lambda_(1- (1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-7]+q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-6]+q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-5]+q_G_i[i][K-4]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][K-4])))
             else: # 其他的class
-                new_q = np.power(1 - (1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][k-3]+q_G_i[i][k-2]+q_G_i[i][k-1]+q_G_i[i][k]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][k-2]+q_G_i[i][k-1]+q_G_i[i][k]+q_G_i[i][k+1]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][k-1]+q_G_i[i][k]+q_G_i[i][k+1]+q_G_i[i][k+2]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][k]+q_G_i[i][k+1]+q_G_i[i][k+2]+q_G_i[i][k+3])), 
-                                 d-1)
+                new_q = lambda_(1 - (1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][k-3]+q_G_i[i][k-2]+q_G_i[i][k-1]+q_G_i[i][k]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][k-2]+q_G_i[i][k-1]+q_G_i[i][k]+q_G_i[i][k+1]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][k-1]+q_G_i[i][k]+q_G_i[i][k+1]+q_G_i[i][k+2]))                                 -(1/4)*np.exp(-(1/4)*G*d*(q_G_i[i][k]+q_G_i[i][k+1]+q_G_i[i][k+2]+q_G_i[i][k+3])))
             q_G_i_k.append(new_q) # 將所有class加到當前G值迭代的向量裡面     
         
         diff_q = []
@@ -501,7 +486,7 @@ th_con = find_threshold_conventional(q_lines_con)
 # In[27]:
 
 
-with open(thrs_dir + 'convIRSA_Liva_w=2_' + 'd' + str(d) +           '.csv', 'a', newline = '') as csvFile:
+with open(thrs_dir + 'convIRSA_Liva_w=2_'  +           '.csv', 'a', newline = '') as csvFile:
     csvWriter = csv.writer(csvFile, delimiter = ',')
     if 'q_lines_con' in locals():
         csvWriter.writerow(['IRSA (conventional)', th_con])
@@ -517,7 +502,7 @@ th_list3 = find_threshold(q_lines3)
 # In[29]:
 
 
-with open(thrs_dir + 'convIRSA_Liva_w=3_' + 'd' + str(d) +           '.csv', 'a', newline = '') as csvFile:
+with open(thrs_dir + 'convIRSA_Liva_w=3_' +           '.csv', 'a', newline = '') as csvFile:
     csvWriter = csv.writer(csvFile, delimiter = ',')
     if 'q_lines_con' in locals():
         csvWriter.writerow(['IRSA (conventional)', th_con])
@@ -533,7 +518,7 @@ th_list4 = find_threshold(q_lines4)
 # In[31]:
 
 
-with open(thrs_dir + 'convIRSA_Liva_w=4_' + 'd' + str(d) +           '.csv', 'a', newline = '') as csvFile:
+with open(thrs_dir + 'convIRSA_Liva_w=4_'  +           '.csv', 'a', newline = '') as csvFile:
     csvWriter = csv.writer(csvFile, delimiter = ',')
     if 'q_lines_con' in locals():
         csvWriter.writerow(['IRSA (conventional)', th_con])
