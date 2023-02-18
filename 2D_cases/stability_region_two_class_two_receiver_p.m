@@ -182,7 +182,7 @@ xlabel('G_1')
 ylabel('G_2')
 zlabel('q_2')
 grid on
-savefig('policy1_class1_irregular_w=4_L=40_3D.fig')
+savefig('policy1_class2_irregular_w=4_L=40_3D.fig')
 
 % function Lam = Lambda(x,class,deg_dist)
 %     Lam = 0;
