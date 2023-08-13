@@ -20,7 +20,7 @@ from tqdm import tqdm
 # In[2]:
 
 
-plt.rcParams['text.usetex'] = True
+#plt.rcParams['text.usetex'] = True
 
 
 # ## 1. Parameters of recurrence and plotting
@@ -37,7 +37,7 @@ G_range2 = np.arange(0.5,2.0001,0.0001)  # 此處的G相當於LDPC中delta的地
 G_tick2 = np.arange(0.5,2.1,0.1)
 G_range3 = np.arange(0.5,3.0001,0.0001)  # 此處的G相當於LDPC中delta的地位, 3-fold ALOHA
 G_tick3 = np.arange(0.5,3.1,0.5)
-SAVE_CONVENTIONAL == TRUE
+SAVE_CONVENTIONAL = True
 
 
 # In[4]:
@@ -347,7 +347,7 @@ for lines in q_lines_2A4:
 
 q_lines_con_2A = [] # 2-fold
 iter_K_2A = []
-if (SAVE_CONVENTIONAL == TRUE):
+if (SAVE_CONVENTIONAL == True):
     for G in tqdm(G_range2): # G取值範圍
         q_G_con = [1] # initial condition
         for i in range(1,ITER_TIMES): # 每一點迭代1000次     
