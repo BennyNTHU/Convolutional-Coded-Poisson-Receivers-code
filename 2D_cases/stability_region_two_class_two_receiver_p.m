@@ -5,7 +5,7 @@ tic
 w=2; % smooth window size
 is_regular = true; % Choose degree distribution
 L=40; % number of stages
-itetime=1; %50000; % number of iteration
+itetime=50000; % number of iteration
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % filenames
