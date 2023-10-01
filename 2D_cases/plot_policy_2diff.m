@@ -2,11 +2,11 @@ clear; close all; clc;
 
 % Filename
 w1_filename = './2_diff_dist_data/stability_multi_receiver_delta3_i500_p.mat';
-w2_filename = './2_diff_dist_data/stability_multi_receiver_w=2_L=40.mat';
-w3_filename = './2_diff_dist_data/stability_multi_receiver_w=3_L=40.mat';
-w4_filename = './2_diff_dist_data/stability_multi_receiver_w=4_L=40.mat';
-class1_save_filename = 'class1_2diff.fig';
-class2_save_filename = 'class2_2diff.fig';
+w2_filename = './2_diff_dist_data/2diff_w=2_L=40.mat';
+w3_filename = './2_diff_dist_data/2diff_w=3_L=40.mat';
+w4_filename = './2_diff_dist_data/2diff_w=4_L=40.mat';
+class1_save_filename = './stability_region/class1_2diff.fig';
+class2_save_filename = './stability_region/class2_2diff.fig';
 
 % num_of_class: decide the number of different class of traffic
 num_of_class = 2;
@@ -42,8 +42,8 @@ contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color','green','linestyle','-
 contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color','green','linestyle',':','LineWidth',1)
 
 load(w1_filename);
-contour(G_array,G_array,p1(:,:,3),[0 threshold],'Color','cyan','linestyle','--','LineWidth',1)
-contour(G_array,G_array,p1(:,:,2),[0 threshold],'Color','cyan','linestyle',':','LineWidth',1)
+contour(G_array,G_array,p1(:,:,3),[0 threshold],'Color','cyan','linestyle',':','LineWidth',1)
+contour(G_array,G_array,p1(:,:,2),[0 threshold],'Color','cyan','linestyle','--','LineWidth',1)
 
 f1 = @(G1,G2) G1+exp(-G1.*5)-1;
 fimplicit(f1, [0 1.2 0 1.2], '-k','LineWidth',1)
@@ -59,10 +59,10 @@ h3 = plot(NaN, '--','Color','red','LineWidth',1);
 h4 = plot(NaN, ':','Color','red','LineWidth',1);
 h5 = plot(NaN, '--','Color','green','LineWidth',1);
 h6 = plot(NaN, ':','Color','green','LineWidth',1);
-h11 = plot(NaN, '--','Color','cyan','LineWidth',1);
-h12 = plot(NaN, ':','Color','cyan','LineWidth',1);
+h11 = plot(NaN, '--','Color','cyan','LineWidth',1); 
+h12 = plot(NaN, ':','Color','cyan','LineWidth',1); 
 legend([h11 h12 h1 h2 h3 h4 h5 h6], ...
-    'w=1, policy 2', 'w=1, policy 1', ...
+    'w=1, policy 1', 'w=1, policy 2', ...
     'w=2, policy 1', 'w=2, policy 2', ...
     'w=3, policy 1', 'w=3, policy 2', ...
     'w=4, policy 1', 'w=4, policy 2');
@@ -92,8 +92,8 @@ contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color','green','linestyle','-
 contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color','green','linestyle',':','LineWidth',1)
 
 load(w1_filename);
-contour(G_array,G_array,p2(:,:,3),[0 threshold],'Color','cyan','linestyle','--','LineWidth',1)
-contour(G_array,G_array,p2(:,:,2),[0 threshold],'Color','cyan','linestyle',':','LineWidth',1)
+contour(G_array,G_array,p2(:,:,3),[0 threshold],'Color','cyan','linestyle',':','LineWidth',1)
+contour(G_array,G_array,p2(:,:,2),[0 threshold],'Color','cyan','linestyle','--','LineWidth',1)
 
 f1 = @(G1,G2) G1+exp(-G1.*5)-1;
 fimplicit(f1, [0 1.2 0 1.2], '-k','LineWidth',1)
@@ -110,9 +110,9 @@ h4 = plot(NaN, ':','Color','red','LineWidth',1);
 h5 = plot(NaN, '--','Color','green','LineWidth',1);
 h6 = plot(NaN, ':','Color','green','LineWidth',1);
 h11 = plot(NaN, '--','Color','cyan','LineWidth',1);
-h12 = plot(NaN, ':','Color','cyan','LineWidth',1);
+h12 = plot(NaN, ':','Color','cyan','LineWidth',1); 
 legend([h11 h12 h1 h2 h3 h4 h5 h6], ...
-    'w=1, policy 2', 'w=1, policy 1', ...
+    'w=1, policy 1', 'w=1, policy 2', ...
     'w=2, policy 1', 'w=2, policy 2', ...
     'w=3, policy 1', 'w=3, policy 2', ...
     'w=4, policy 1', 'w=4, policy 2');
