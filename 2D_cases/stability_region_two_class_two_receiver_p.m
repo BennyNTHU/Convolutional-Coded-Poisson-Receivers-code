@@ -30,7 +30,7 @@ num_of_class = 2;
 num_of_receiver = 2;
 
 % step size of G
-delta = 0.001;
+delta = 0.01;
 
 % the array of normalized poisson offered load
 G_array = gpuArray(0:delta:1);
@@ -84,25 +84,26 @@ parfor G2 = 1:1+1/delta
     temp_p2 = gpuArray(ones(length(G_array),length(r11),L-w+1)); % The last w-1 stages are punctured; no need to track.
     P_suc1 = gpuArray(zeros(size(temp_p1)));
     P_suc2 = gpuArray(zeros(size(temp_p2)));
-    for i_7 = 1 : itetime
+    for i_7 = 1 : itetime % loop for iteration
         %the reduced rho
         temprhomatrix1 = gpuArray(zeros(length(G_array),length(r11),L-w+1)); % The last w-1 stages are punctured; no need to track. 
-        temprhomatrix2 = gpuArray(zeros(length(G_array),length(r11),L-w+1));
-        lam_p1 = gpuArray(lambda(temp_p1,1,exc_deg_dist));
+        temprhomatrix2 = gpuArray(zeros(length(G_array),length(r11),L-w+1)); 
+	    lam_p1 = gpuArray(lambda(temp_p1,1,exc_deg_dist));
         lam_p2 = gpuArray(lambda(temp_p2,2,exc_deg_dist));
-        for l=1:L-w+1
-            for s=l:min(l+w-1,L-w+1)
+        for l=1:L-w+1 % loop for \ell in the equation
+            for s=l:min(l+w-1,L-w+1) % loop for \hat\ell, taking min for puncturing
                 % Compute the reduced Poisson offered load
-                for j=max(1,s-w+1):s
-                    %the reduced rho of receiver 1
+                for j=max(1,s-w+1):s % loop for \tilde\ell
+		            %the reduced rho of receiver 1
                     rho_11_temp = gpuArray(((r11./F1).*repmat(G_array,length(r11),1)).'.*lam_p1*md1/w);
                     rho_21_temp = gpuArray(((r21./F1).*repmat(g2, length(r11),length(G_array))).'.*lam_p2*md2/w);
-                    temprhomatrix1(:,:,s) = temprhomatrix1(:,:,s) + rho_11_temp(:,:,j) + rho_21_temp(:,:,j);
                     %the reduced rho of receiver 2
                     rho_12_temp = gpuArray((((1-r11)./(1-F1)).*repmat(G_array,length(r11),1)).'.*lam_p1*md1/w);
-                    rho_22_temp = gpuArray((((1-r21)./(1-F1)).*repmat(g2, length(r11),length(G_array))).'.*lam_p2*md2/w);
-                    temprhomatrix2(:,:,s) = temprhomatrix2(:,:,s) + rho_12_temp(:,:,j) + rho_22_temp(:,:,j);
-                end
+		            rho_22_temp = gpuArray((((1-r21)./(1-F1)).*repmat(g2, length(r11),length(G_array))).'.*lam_p2*md2/w);
+		    
+    	     	    temprhomatrix1(:,:,s) = temprhomatrix1(:,:,s) + rho_11_temp(:,:,j) + rho_21_temp(:,:,j)
+                    temprhomatrix2(:,:,s) = temprhomatrix2(:,:,s) + rho_12_temp(:,:,j) + rho_22_temp(:,:,j)
+		        end
 
                 %the success prob of receiver end of a randomly selected edge
                 exp_temprho1 = exp(-temprhomatrix1);
@@ -204,5 +205,6 @@ function lam = lambda(x,class,exc_deg_dist)
     power_list = gpuArray(reshape(0:length(exc_deg_dist)-1,[1,1,1,length(exc_deg_dist)]));
     reshaped_exc = gpuArray(reshape(exc_deg_dist(class,:),[1,1,1,length(exc_deg_dist)]));
     % sum over the foruth dimension
-    lam = sum((repmat(x,[1,1,1,length(exc_deg_dist)]).^power_list).*reshaped_exc,4); 
+    lam = sum((repmat(x,[1,1,1,length(exc_deg_dist)]).^power_list).*reshaped_exc,4);
 end
+
