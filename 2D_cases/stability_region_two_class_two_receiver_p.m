@@ -2,10 +2,11 @@ clc; clear; close all;
 tic
 
 %%%%%%%%%%%%%%%%%%%%% Parameters you may tune %%%%%%%%%%%%%%%%%%
-w=2; % smooth window size
-is_regular = true; % Choose degree distribution
+w=3; % smooth window size
+is_regular = false; % Choose degree distribution
 L=40; % number of stages
-itetime=50000; % number of iteration
+itetime=10000; % number of iteration
+maxG = 1;
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % filenames
@@ -33,7 +34,7 @@ num_of_receiver = 2;
 delta = 0.01;
 
 % the array of normalized poisson offered load
-G_array = gpuArray(0:delta:1);
+G_array = gpuArray(0:delta:maxG);
 
 %routing policy: Note that r11+r12=1 and r21+r22=1.
 r11 = gpuArray([0.5 0.5].'); 
@@ -69,69 +70,90 @@ md2 = mean_degree(2);
 % the third dimension is 4 edge types. The fourth is the dimension for
 % stage. However, it is i,possible to store all the stage due to memory
 % issue. Hence I only store the stage 1, L/4, and L/2
-p1 = gpuArray(ones(length(G_array),length(G_array),length(r11),3));
-p2 = gpuArray(ones(length(G_array),length(G_array),length(r11),3));
+p1 = gpuArray(ones(length(G_array),length(G_array),length(r11),3)); % p_{k,1}
+p2 = gpuArray(ones(length(G_array),length(G_array),length(r11),3)); % p_{k,2}
 
 % Iterations
 % carry out itetime number of iterations. Note that there are L stages here
 % The class, stages and G are all independent. However, due to memory
 % issue, we have to break one dimension into loops
 
-parfor G2 = 1:1+1/delta
+parfor G2 = 1:1+maxG/delta
     g2 = (G2-1)*delta;
-    % For fixed G2, consider the value of q_k^i of each G1
-    temp_p1 = gpuArray(ones(length(G_array),length(r11),L-w+1)); % The last w-1 stages are punctured; no need to track.
-    temp_p2 = gpuArray(ones(length(G_array),length(r11),L-w+1)); % The last w-1 stages are punctured; no need to track.
-    P_suc1 = gpuArray(zeros(size(temp_p1)));
-    P_suc2 = gpuArray(zeros(size(temp_p2)));
+    
+    % Initialization
+    % For fixed G2, consider the value of p_k^i of each G1
+    temp_p1 = gpuArray(ones(length(G_array),length(r11),L)); % p_{k,1}, The last w-1 stages are punctured; no need to track.
+    temp_p2 = gpuArray(ones(length(G_array),length(r11),L)); % p_{k,2}, The last w-1 stages are punctured; no need to track.
+
+    % q1 & q2
+    q1 = gpuArray(lambda(temp_p1,1,exc_deg_dist)); % q1
+    q2 = gpuArray(lambda(temp_p2,2,exc_deg_dist)); % q2
+
     for i_7 = 1 : itetime % loop for iteration
-        %the reduced rho
-        temprhomatrix1 = gpuArray(zeros(length(G_array),length(r11),L-w+1)); % The last w-1 stages are punctured; no need to track. 
-        temprhomatrix2 = gpuArray(zeros(length(G_array),length(r11),L-w+1)); 
-	    lam_p1 = gpuArray(lambda(temp_p1,1,exc_deg_dist));
-        lam_p2 = gpuArray(lambda(temp_p2,2,exc_deg_dist));
-        for l=1:L-w+1 % loop for \ell in the equation
-            for s=l:min(l+w-1,L-w+1) % loop for \hat\ell, taking min for puncturing
-                % Compute the reduced Poisson offered load
-                for j=max(1,s-w+1):s % loop for \tilde\ell
+        % The sum for \hat\ell
+        sum1 = gpuArray(zeros(size(temp_p1))); 
+        sum2 = gpuArray(zeros(size(temp_p2)));
+
+        % \tilde\rho_{j,\hat\ell}^{(i)}
+        rho1 = gpuArray(zeros(length(G_array),length(r11),L)); % The last w-1 stages are punctured; no need to track. 
+        rho2 = gpuArray(zeros(length(G_array),length(r11),L)); 
+    
+        % Compute the offered load \tilde\rho_{j,\hat\ell}^{(i)} first
+        for ell=1:L % loop for \ell in the equation
+            for hat_ell=max(1,ell-w+1):ell % loop for \hat\ell
+                if (hat_ell > L-w+1)
+                    %the reduced rho of receiver 1 is 0 due to puncturing
+                    rho_11 = gpuArray(((r11./F1).*repmat(G_array,length(r11),1)).'.*0);
+                    rho_21 = gpuArray(((r21./F1).*repmat(g2, length(r11),length(G_array))).'.*0);
+                    %the reduced rho of receiver 2 is 0 due to puncturing
+                    rho_12 = gpuArray((((1-r11)./(1-F1)).*repmat(G_array,length(r11),1)).'.*0);
+		            rho_22 = gpuArray((((1-r21)./(1-F1)).*repmat(g2, length(r11),length(G_array))).'.*0);
+                else
 		            %the reduced rho of receiver 1
-                    rho_11_temp = gpuArray(((r11./F1).*repmat(G_array,length(r11),1)).'.*lam_p1*md1/w);
-                    rho_21_temp = gpuArray(((r21./F1).*repmat(g2, length(r11),length(G_array))).'.*lam_p2*md2/w);
+                    rho_11 = gpuArray(((r11./F1).*repmat(G_array,length(r11),1)).'.*q1(:,:,hat_ell).*md1./w);
+                    rho_21 = gpuArray(((r21./F1).*repmat(g2, length(r11),length(G_array))).'.*q2(:,:,hat_ell).*md2./w);
                     %the reduced rho of receiver 2
-                    rho_12_temp = gpuArray((((1-r11)./(1-F1)).*repmat(G_array,length(r11),1)).'.*lam_p1*md1/w);
-		            rho_22_temp = gpuArray((((1-r21)./(1-F1)).*repmat(g2, length(r11),length(G_array))).'.*lam_p2*md2/w);
-		    
-    	     	    temprhomatrix1(:,:,s) = temprhomatrix1(:,:,s) + rho_11_temp(:,:,j) + rho_21_temp(:,:,j)
-                    temprhomatrix2(:,:,s) = temprhomatrix2(:,:,s) + rho_12_temp(:,:,j) + rho_22_temp(:,:,j)
-		        end
-
-                %the success prob of receiver end of a randomly selected edge
-                exp_temprho1 = exp(-temprhomatrix1);
-                exp_temprho2 = exp(-temprhomatrix2);
-
-                %the success prob of receiver end of a randomly selected class 1 edge can be successfully received
-                P_suc1_temp = gpuArray(r11.'.*exp_temprho1 + (1-r11).'.*exp_temprho2);
-                P_suc1(:,:,l) = P_suc1(:,:,l) + P_suc1_temp(:,:,s);
-                %the success prob of receiver end of a randomly selected class
-                %2 edge can be successfully received
-                P_suc2_temp = gpuArray(r21.'.*exp_temprho1 + (1-r21).'.*exp_temprho2);
-                P_suc2(:,:,l) = P_suc2(:,:,l) + P_suc2_temp(:,:,s);
+                    rho_12 = gpuArray((((1-r11)./(1-F1)).*repmat(G_array,length(r11),1)).'.*q1(:,:,hat_ell).*md1./w);
+		            rho_22 = gpuArray((((1-r21)./(1-F1)).*repmat(g2, length(r11),length(G_array))).'.*q2(:,:,hat_ell).*md2./w);
+                end
+                rho1(:,:,ell) = rho1(:,:,ell) + rho_11 + rho_21;
+                rho2(:,:,ell) = rho2(:,:,ell) + rho_12 + rho_22;
             end
         end
-        P_suc1 = (1/w).*P_suc1;
-        P_suc2 = (1/w).*P_suc2;
+        
+        Psuc1 = gpuArray(exp(-rho1));
+        Psuc2 = gpuArray(exp(-rho2));
+
+        % r_{k,j}*P_{suc,k,j} in the summation of \ell
+        r1_P_suc1 = gpuArray(r11.'.*Psuc1 + (1-r11).'.*Psuc2);
+        r2_P_suc2 = gpuArray(r21.'.*Psuc1 + (1-r21).'.*Psuc2);
+
+        for l=1:L % loop for \ell in the equation
+            for s=l:min(l+w-1,L) % loop for \hat\ell
+                % the success prob of receiver end of a randomly selected edge
+                % update the summation of \hat\ell
+                sum1(:,:,l) = sum1(:,:,l) + r1_P_suc1(:,:,s);
+                sum2(:,:,l) = sum2(:,:,l) + r2_P_suc2(:,:,s);
+            end
+        end
 
         % judge for convergence
-        diff1 = gpuArray(abs(1-P_suc1-temp_p1));
-        diff2 = gpuArray(abs(1-P_suc2-temp_p2));
+        diff1 = gpuArray(abs(1-(1/w).*sum1-temp_p1));
+        diff2 = gpuArray(abs(1-(1/w).*sum2-temp_p2));
         if (all(diff1(:)<10^-8) && all(diff2(:)<10^-8))
             break
         end
         
         %Update p1 and p2
-        temp_p1 =  1-P_suc1;   
-        temp_p2 =  1-P_suc2;
+        temp_p1 =  gpuArray(1 - (1/w).*(sum1));   
+        temp_p2 =  gpuArray(1 - (1/w).*(sum2));
+
+        % Update q1 and q2
+        q1 = gpuArray(lambda(temp_p1,1,exc_deg_dist)); % q1
+        q2 = gpuArray(lambda(temp_p2,2,exc_deg_dist)); % q2
     end
+
     p1(G2,:,:,:) = temp_p1(:,:,[1,L/4,L/2]);
     p2(G2,:,:,:) = temp_p2(:,:,[1,L/4,L/2]);
 end
@@ -161,7 +183,7 @@ legend([h1 h2],'r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0.5, r_{22} = 0.5','r_{11} 
 %legend([h1 h2 h3 h4],'r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0.5, r_{22} = 0.5','r_{11} = 0.5, r_{12} = 0.5, r_{21} = 0, r_{22} = 1','r_{11} = 0.9, r_{12} = 0.1, r_{21} = 0, r_{22} = 1','r_{11} = 0.3, r_{12} = 0.7, r_{21} = 0.7, r_{22} = 0.3')
 xlabel('G_1')
 ylabel('G_2')
-axis([0 1 0 1])
+axis([0 maxG 0 maxG])
 grid on
 savefig([plot_dir 'class1_' fig_file_name])
 
@@ -175,7 +197,7 @@ h2 = plot(NaN, '--','Color',[0.6350, 0.0780, 0.1840],'LineWidth',2);
 legend([h1 h2],['r_{11} = ' sprintf('%4.1f', r11(1))  ', r_{21} = ' sprintf('%4.1f', r21(1))],['r_{11} = ' sprintf('%4.1f', r11(2)) ', r_{21} = ' sprintf('%4.1f', r21(2))], 'AutoUpdate','off')
 xlabel('G_1')
 ylabel('G_2')
-axis([0 1 0 1])
+axis([0 maxG 0 maxG])
 grid on
 savefig([plot_dir 'class2_' fig_file_name])
 
@@ -186,7 +208,7 @@ set(h,'edgecolor','none')
 colorbar
 xlabel('G_1')
 ylabel('G_2')
-zlabel('q_1')
+zlabel('p_1')
 grid on
 savefig([threeDdir 'policy1_class1_' fig_file_name])
 
@@ -197,9 +219,31 @@ set(h,'edgecolor','none')
 colorbar
 xlabel('G_1')
 ylabel('G_2')
-zlabel('q_2')
+zlabel('p_2')
 grid on
 savefig([threeDdir 'policy1_class2_' fig_file_name])
+
+% plot 3D surface of p1 of policy 2
+figure(5)
+h = surf(G_array,G_array,p1(:,:,2,3));
+set(h,'edgecolor','none')
+colorbar
+xlabel('G_1')
+ylabel('G_2')
+zlabel('p_1')
+grid on
+savefig([threeDdir 'policy2_class1_' fig_file_name])
+
+% plot 3D surface of p2 of policy 2
+figure(6)
+h = surf(G_array,G_array,p2(:,:,2,3));
+set(h,'edgecolor','none')
+colorbar
+xlabel('G_1')
+ylabel('G_2')
+zlabel('p_2')
+grid on
+savefig([threeDdir 'policy2_class2_' fig_file_name])
 
 function lam = lambda(x,class,exc_deg_dist)
     power_list = gpuArray(reshape(0:length(exc_deg_dist)-1,[1,1,1,length(exc_deg_dist)]));
@@ -207,4 +251,3 @@ function lam = lambda(x,class,exc_deg_dist)
     % sum over the foruth dimension
     lam = sum((repmat(x,[1,1,1,length(exc_deg_dist)]).^power_list).*reshaped_exc,4);
 end
-

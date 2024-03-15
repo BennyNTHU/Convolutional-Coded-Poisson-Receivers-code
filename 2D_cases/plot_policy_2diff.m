@@ -1,7 +1,7 @@
 clear; close all; clc;
 
 % Filename
-w1_filename = './2_diff_dist_data/stability_multi_receiver_delta3_i500_p.mat';
+w1_filename = './2_diff_dist_data/2diff_w=1_L=40.mat';
 w2_filename = './2_diff_dist_data/2diff_w=2_L=40.mat';
 w3_filename = './2_diff_dist_data/2diff_w=3_L=40.mat';
 w4_filename = './2_diff_dist_data/2diff_w=4_L=40.mat';
@@ -17,18 +17,21 @@ num_of_receiver = 2;
 
 delta = 0.001; % step size of G
 % the range of G1 and G2
-%the array of normalized poisson offered load
+% the array of normalized poisson offered load
 G_array = gpuArray(0:delta:1);
 
 threshold = 10^-5; % if p<=threshold then we consider p=0
 r11 = gpuArray([0.5 0.5].'); 
 r21 = gpuArray([0.5 0].'); 
 
-%plot the stability regions of class 1 users if p is 0 then the G=(G1,G2)
-%is stable
+%plot the stability regions of class 1 users if p is 0 then the G=(G1,G2) is stable
 figure(1)
-% The boundary of stability region
 hold on
+% The boundary of stability region
+load(w1_filename);
+contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color','cyan','linestyle',':','LineWidth',1)
+contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color','cyan','linestyle','--','LineWidth',1)
+
 load(w2_filename);
 contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color','blue','linestyle','--','LineWidth',1)
 contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color','blue','linestyle',':','LineWidth',1)
@@ -41,15 +44,11 @@ load(w4_filename);
 contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color','green','linestyle','--','LineWidth',1)
 contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color','green','linestyle',':','LineWidth',1)
 
-load(w1_filename);
-contour(G_array,G_array,p1(:,:,3),[0 threshold],'Color','cyan','linestyle',':','LineWidth',1)
-contour(G_array,G_array,p1(:,:,2),[0 threshold],'Color','cyan','linestyle','--','LineWidth',1)
-
 f1 = @(G1,G2) G1+exp(-G1.*5)-1;
 fimplicit(f1, [0 1.2 0 1.2], '-k','LineWidth',1)
 f2 = @(G1,G2) G2+exp(-G2.*2.9796)-1;
 fimplicit(f2, [0 1.2 0 1.2], '-k','LineWidth',1)
-f3 = @(G1,G2) G1+G2-2+exp(-(G1.*5+G2.*2.9796)).*(2.+G1.*5+G2.*2.9796);
+f3 = @(G1,G2) G1+G2-2+2.*exp(-(G1.*5+G2.*2.9796))+(G1.*5+G2.*2.9796).*exp(-(G1.*5+G2.*2.9796));
 fimplicit(f3, [0 1.2 0 1.2], '-k','LineWidth',1)
 
 % Legends
@@ -74,11 +73,14 @@ axis([0 1.2 0 1.2])
 grid on
 savefig(class1_save_filename)
 
-%plot the stability regions of class 2 users if p is 0 then the G=(G1,G2)
-%is stable
+% plot the stability regions of class 2 users if p is 0 then the G=(G1,G2) is stable
 figure(2)
-% The boundary of stability region
 hold on
+% The boundary of stability region
+load(w1_filename);
+contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color','cyan','linestyle',':','LineWidth',1)
+contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color','cyan','linestyle','--','LineWidth',1)
+
 load(w2_filename);
 contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color','blue','linestyle','--','LineWidth',1)
 contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color','blue','linestyle',':','LineWidth',1)
@@ -91,15 +93,11 @@ load(w4_filename);
 contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color','green','linestyle','--','LineWidth',1)
 contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color','green','linestyle',':','LineWidth',1)
 
-load(w1_filename);
-contour(G_array,G_array,p2(:,:,3),[0 threshold],'Color','cyan','linestyle',':','LineWidth',1)
-contour(G_array,G_array,p2(:,:,2),[0 threshold],'Color','cyan','linestyle','--','LineWidth',1)
-
 f1 = @(G1,G2) G1+exp(-G1.*5)-1;
 fimplicit(f1, [0 1.2 0 1.2], '-k','LineWidth',1)
 f2 = @(G1,G2) G2+exp(-G2.*2.9796)-1;
 fimplicit(f2, [0 1.2 0 1.2], '-k','LineWidth',1)
-f3 = @(G1,G2) G1+G2-2+exp(-(G1.*5+G2.*2.9796)).*(2.+G1.*5+G2.*2.9796);
+f3 = @(G1,G2) G1+G2-2+2.*exp(-(G1.*5+G2.*2.9796))+(G1.*5+G2.*2.9796).*exp(-(G1.*5+G2.*2.9796));
 fimplicit(f3, [0 1.2 0 1.2], '-k','LineWidth',1)
 
 % Legends
