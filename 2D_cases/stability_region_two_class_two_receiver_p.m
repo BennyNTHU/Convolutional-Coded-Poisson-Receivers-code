@@ -2,7 +2,7 @@ clc; clear; close all;
 tic
 
 %%%%%%%%%%%%%%%%%%%%% Parameters you may tune %%%%%%%%%%%%%%%%%%
-w=3; % smooth window size
+w=4; % smooth window size
 is_regular = false; % Choose degree distribution
 L=40; % number of stages
 itetime=10000; % number of iteration
