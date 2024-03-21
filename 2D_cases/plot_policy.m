@@ -26,8 +26,8 @@ figure(1)
 hold on
 % The boundary of stability region
 load(w1_filename);
-contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color','cyan','linestyle',':','LineWidth',1)
-contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color','cyan','linestyle','--','LineWidth',1)
+contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color','magenta','linestyle',':','LineWidth',1)
+contour(G_array,G_array,p1(:,:,2,3),[0 threshold],'Color','magenta','linestyle','--','LineWidth',1)
 
 load(w2_filename);
 contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color','blue','linestyle','--','LineWidth',1)
@@ -46,8 +46,23 @@ f1 = @(G1,G2) G1+exp(-G1.*5)-1;
 fimplicit(f1, [0 1.2 0 1.2], '-k','LineWidth',1)
 f2 = @(G1,G2) G2+exp(-G2.*5)-1;
 fimplicit(f2, [0 1.2 0 1.2], '-k','LineWidth',1)
-f3 = @(G1,G2) G1+G2-2+2.*exp(-(G1.*5+G2.*5))+(G1.*5+G2.*5).*exp(-(G1.*5+G2.*5));
-fimplicit(f3, [0 1.2 0 1.2], '-k','LineWidth',1)
+% f3 = @(G1,G2) G1+G2-2+2.*exp(-(G1.*5+G2.*5))+(G1.*5+G2.*5).*exp(-(G1.*5+G2.*5));
+% fimplicit(f3, [0 1.2 0 1.2], '-k','LineWidth',1)
+
+% The third outer bound
+alpha = (0:0.01:100);
+G_sol = zeros(size(alpha));
+f = @(G, a) G - 1 + exp(-((5+5*a)/(1+a))*G);
+G0 = 2; % Initial guess
+
+for i = 1:numel(alpha)
+    current_fun = @(G) f(G, alpha(i));
+    G_sol(i) = fsolve(current_fun, G0); % Solve equation
+end
+
+G1 = G_sol.*(1./(1+alpha));
+G2 = G_sol.*(alpha./(1+alpha));
+plot(G1, G2, 'LineWidth', 1, 'Color','black');
 
 % Legends
 h1 = plot(NaN, '--','Color','blue','LineWidth',1);
@@ -56,8 +71,8 @@ h3 = plot(NaN, '--','Color','red','LineWidth',1);
 h4 = plot(NaN, ':','Color','red','LineWidth',1);
 h5 = plot(NaN, '--','Color','green','LineWidth',1);
 h6 = plot(NaN, ':','Color','green','LineWidth',1);
-h11 = plot(NaN, '--','Color','cyan','LineWidth',1);
-h12 = plot(NaN, ':','Color','cyan','LineWidth',1);
+h11 = plot(NaN, '--','Color','magenta','LineWidth',1);
+h12 = plot(NaN, ':','Color','magenta','LineWidth',1);
 legend([h11 h12 h1 h2 h3 h4 h5 h6], ...
     'w=1, policy 1', 'w=1, policy 2', ...
     'w=2, policy 1', 'w=2, policy 2', ...
@@ -77,8 +92,8 @@ figure(2)
 hold on
 % The boundary of stability region
 load(w1_filename);
-contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color','cyan','linestyle',':','LineWidth',1)
-contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color','cyan','linestyle','--','LineWidth',1)
+contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color','magenta','linestyle',':','LineWidth',1)
+contour(G_array,G_array,p2(:,:,2,3),[0 threshold],'Color','magenta','linestyle','--','LineWidth',1)
 
 load(w2_filename);
 contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color','blue','linestyle','--','LineWidth',1)
@@ -97,8 +112,20 @@ f1 = @(G1,G2) G1+exp(-G1.*5)-1;
 fimplicit(f1, [0 1.2 0 1.2], '-k','LineWidth',1)
 f2 = @(G1,G2) G2+exp(-G2.*5)-1;
 fimplicit(f2, [0 1.2 0 1.2], '-k','LineWidth',1)
-f3 = @(G1,G2) G1+G2-2+2.*exp(-(G1.*5+G2.*5))+(G1.*5+G2.*5).*exp(-(G1.*5+G2.*5));
-fimplicit(f3, [0 1.2 0 1.2], '-k','LineWidth',1)
+% f3 = @(G1,G2) G1+G2-2+2.*exp(-(G1.*5+G2.*5))+(G1.*5+G2.*5).*exp(-(G1.*5+G2.*5));
+% fimplicit(f3, [0 1.2 0 1.2], '-k','LineWidth',1)
+
+% The third outer bound
+alpha = (0:0.01:100);
+G_sol = zeros(size(alpha));
+f = @(G, a) G - 1 + exp(-((5+5*a)/(1+a))*G);
+G0 = 2; % Initial guess
+
+for i = 1:numel(alpha)
+    current_fun = @(G) f(G, alpha(i));
+    G_sol(i) = fsolve(current_fun, G0); % Solve equation
+end
+plot(G1, G2, 'LineWidth', 1, 'Color','black');
 
 % Legends
 h1 = plot(NaN, '--','Color','blue','LineWidth',1);
@@ -107,8 +134,8 @@ h3 = plot(NaN, '--','Color','red','LineWidth',1);
 h4 = plot(NaN, ':','Color','red','LineWidth',1);
 h5 = plot(NaN, '--','Color','green','LineWidth',1);
 h6 = plot(NaN, ':','Color','green','LineWidth',1);
-h11 = plot(NaN, '--','Color','cyan','LineWidth',1);
-h12 = plot(NaN, ':','Color','cyan','LineWidth',1);
+h11 = plot(NaN, '--','Color','magenta','LineWidth',1);
+h12 = plot(NaN, ':','Color','magenta','LineWidth',1);
 legend([h11 h12 h1 h2 h3 h4 h5 h6], ...
     'w=1, policy 1', 'w=1, policy 2', ...
     'w=2, policy 1', 'w=2, policy 2', ...
