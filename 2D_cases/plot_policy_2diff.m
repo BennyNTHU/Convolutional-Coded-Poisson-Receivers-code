@@ -1,6 +1,6 @@
 clear; close all; clc;
 
-is_regular = false; % Choose degree distribution
+is_regular = true; % Choose degree distribution
 
 % filenames
 if (is_regular == true)
@@ -19,26 +19,11 @@ else
     class2_save_filename = './stability_region/class2_2diff.fig';
 end
 
-% num_of_class: decide the number of different class of traffic
-num_of_class = 2;
-num_of_receiver = 2;
-
-% Compute the excess degree distributions of these two classes
-% normalization to 1
-
-delta = 0.001; % step size of G
-% the range of G1 and G2
-% the array of normalized poisson offered load
-G_array = gpuArray(0:delta:1);
-
-threshold = 10^-5; % if p<=threshold then we consider p=0
-r11 = gpuArray([0.5 0.5].'); 
-r21 = gpuArray([0.5 0].'); 
-
-%plot the stability regions of class 1 users if p is 0 then the G=(G1,G2) is stable
+%plot the stability regions of class 1 users
 figure(1)
 hold on
 title('The stability region of the spatially coupled IRSA system')
+
 % The boundary of stability region
 load(w1_filename);
 contour(G_array,G_array,p1(:,:,1,3),[0 threshold],'Color','magenta','linestyle','--','LineWidth',1)
@@ -70,8 +55,8 @@ else
     fimplicit(f1, [0 1 0 1], '--k','LineWidth',1)
 
     % outer bound of policy 2
-    f2 = @(G1,G2) G1+G2+0.5*(exp(-G1.*5) + exp(-G1.*5-2*G2*5))-1;
-    fimplicit(f2, [0 1 0 1], '-k','LineWidth',1)%, 'Color','""'
+    f2 = @(G1,G2) G1+G2+0.5*(exp(-G1.*5) + exp(-G1.*5-2*G2*2.9796))-1;
+    fimplicit(f2, [0 1 0 1], '-k','LineWidth',1)
 end
 
 % Legends
@@ -97,10 +82,11 @@ axis([0 1 0 1])
 grid on
 savefig(class1_save_filename)
 
-% plot the stability regions of class 2 users if p is 0 then the G=(G1,G2) is stable
+% plot the stability regions of class 2 users
 figure(2)
 hold on
 title('The stability region of the spatially coupled IRSA system')
+
 % The boundary of stability region
 load(w1_filename);
 contour(G_array,G_array,p2(:,:,1,3),[0 threshold],'Color','magenta','linestyle','--','LineWidth',1)
@@ -132,7 +118,7 @@ else
     fimplicit(f1, [0 1 0 1], '--k','LineWidth',1)
 
     % outer bound of policy 2
-    f2 = @(G1,G2) G1+G2+0.5*(exp(-G1.*5) + exp(-G1.*5-2*G2*5))-1;
+    f2 = @(G1,G2) G1+G2+0.5*(exp(-G1.*5) + exp(-G1.*5-2*G2*2.9796))-1;
     fimplicit(f2, [0 1 0 1], '-k','LineWidth',1)
 end
 
