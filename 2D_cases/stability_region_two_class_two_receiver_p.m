@@ -2,11 +2,12 @@ clc; clear; close all;
 tic
 
 %%%%%%%%%%%%%%%%%%%%% Parameters you may tune %%%%%%%%%%%%%%%%%%
-w=4; % smooth window size
+w=5; % smooth window size
 is_regular = false; % Choose degree distribution
-L=40; % number of stages
-itetime=10000; % number of iteration
-maxG = 1;
+L=40; % number of stages. Please choose L to be the multiple of 4 since we need L/4-th stage for convergence test
+itetime=100000; % number of iteration
+maxG = 1; % Theoretically possible upper bound. For example, for D-fold ALOHA, it is D
+delta = 0.01; % step size of G
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % filenames
@@ -24,14 +25,10 @@ end
 mat_file_name = [data_dir dist_type '_w=' num2str(w) '_L=' num2str(L) '.mat'];
 fig_file_name = [dist_type '_w=' num2str(w) '_L=' num2str(L) '.fig'];
 
-
 % Avoid tuning parameters below 
 % num_of_class: decide the number of different class of traffic
 num_of_class = 2;
 num_of_receiver = 2;
-
-% step size of G
-delta = 0.01;
 
 % the array of normalized poisson offered load
 G_array = gpuArray(0:delta:maxG);
