@@ -49,6 +49,9 @@ if (is_regular == true)
     % outer bound of policy 2
     f2 = @(G1,G2) G1+G2+0.5*(exp(-G1.*5) + exp(-G1.*5-2*G2*5))-1;
     fimplicit(f2, [0 1 0 1], '-k','LineWidth',1)
+
+    f3 = @(G1,G2) G2-0.5+0.5*exp(-2*G2*5);
+    fimplicit(f3, [0 1 0 1], '-.k','LineWidth',1)
 else
     % outer bound of policy 1
     f1 = @(G1,G2) G1+G2+exp(-G1.*5-G2*2.9796)-1;
@@ -57,6 +60,9 @@ else
     % outer bound of policy 2
     f2 = @(G1,G2) G1+G2+0.5*(exp(-G1.*5) + exp(-G1.*5-2*G2*2.9796))-1;
     fimplicit(f2, [0 1 0 1], '-k','LineWidth',1)
+
+    f3 = @(G1,G2) G2-0.5+0.5*exp(-2*G2*2.9796);
+    fimplicit(f3, [0 1 0 1], '-.k','LineWidth',1)
 end
 
 % Legends
@@ -112,6 +118,9 @@ if (is_regular == true)
     % outer bound of policy 2
     f2 = @(G1,G2) G1+G2+0.5*(exp(-G1.*5) + exp(-G1.*5-2*G2*5))-1;
     fimplicit(f2, [0 1 0 1], '-k','LineWidth',1)
+
+    f3 = @(G1,G2) G2-0.5+0.5*exp(-2*G2*5);
+    fimplicit(f3, [0 1 0 1], '-.k','LineWidth',1)
 else
     % outer bound of policy 1
     f1 = @(G1,G2) G1+G2+exp(-G1.*5-G2*2.9796)-1;
@@ -120,6 +129,9 @@ else
     % outer bound of policy 2
     f2 = @(G1,G2) G1+G2+0.5*(exp(-G1.*5) + exp(-G1.*5-2*G2*2.9796))-1;
     fimplicit(f2, [0 1 0 1], '-k','LineWidth',1)
+
+    f3 = @(G1,G2) G2-0.5+0.5*exp(-2*G2*2.9796);
+    fimplicit(f3, [0 1 0 1], '-.k','LineWidth',1)
 end
 
 % Legends
