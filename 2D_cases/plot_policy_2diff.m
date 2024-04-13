@@ -29,7 +29,7 @@ end
 %plot the stability under policy 1, p1 and p2 have the same result
 figure(1)
 hold on
-title('The stability region under complete sharing policy')
+title('The stability region under the complete sharing policy')
 
 % The boundary of stability region under policy 1
 load(w1_filename);
@@ -66,10 +66,7 @@ h1 = plot(NaN, '--','Color','black','LineWidth',1.5);
 h3 = plot(NaN, '--','Color','blue','LineWidth',1.5);
 h5 = plot(NaN, '--','Color','red','LineWidth',1.5);
 h7 = plot(NaN, '--','Color','green','LineWidth',1.5);
-legend([h1 h3 h5 h7], ...% h2 h4 h6 h8], ...
-    'w=1, policy 1', 'w=2, policy 1', ...
-    'w=3, policy 1', 'w=4, policy 1', ...
-    'Location', 'northeast'); % Change the location
+legend([h1 h3 h5 h7], 'w=1', 'w=2', 'w=3', 'w=4', 'Location', 'northeast'); % Change the location
 
 % Plot settings
 xlabel('G_1')
@@ -81,7 +78,7 @@ savefig(class1_save_filename)
 % plot the stability regions under policy 2
 figure(2)
 hold on
-title('The stability region under receiver reservation policy')
+title('The stability region under the receiver reservation policy')
 
 % The boundary of stability region under policy 2
 load(w1_filename);
@@ -121,10 +118,7 @@ h2 = plot(NaN, '--','Color','black','LineWidth',1.5);
 h4 = plot(NaN, '--','Color','blue','LineWidth',1.5);
 h6 = plot(NaN, '--','Color','red','LineWidth',1.5);
 h8 = plot(NaN, '--','Color','green','LineWidth',1.5);
-legend([h2 h4 h6 h8], ...
-    'w=1, policy 2', 'w=2, policy 2', ...
-    'w=3, policy 2', 'w=4, policy 2', ...
-    'Location', 'northeast'); % Change the location
+legend([h2 h4 h6 h8], 'w=1', 'w=2', 'w=3', 'w=4', 'Location', 'northeast'); % Change the location
 
 % Plot settings
 xlabel('G_1')
